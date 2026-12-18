@@ -30,18 +30,30 @@ const groups = [...new Set(projects.map(project => project.group))];
     {groups.map(group => (
       <section>
         <h2>{group}</h2>
-        {projects.filter(project => project.group === group).map(({id, name, role, intro, stack, Content, links}) => (
+        {projects.filter(project => project.group === group).map(({id, name, roles, intro, problem, solution, result, stack, Content, links}) => (
           <article id={id} aria-labelledby={`${id}-name`}>
             <header>
               <h3 id={`${id}-name`}>{name}</h3>
-              <p>{role}</p>
+              <ul class="roles" aria-label="담당 역할">
+                {roles.map(role => <li>{role}</li>)}
+              </ul>
               <ul class="flex flex-wrap gap-x-3" aria-label="사용 기술">
                 {stack.map(tool => <li>{tool}</li>)}
               </ul>
             </header>
             <div class="min-w-0">
               <p class="intro">{intro}</p>
-              <div class="content contribution"><Content /></div>
+              <dl class="contribution">
+                <dt>문제</dt>
+                <dd>{problem}</dd>
+                <dt>해결</dt>
+                <dd>{solution}</dd>
+                <dt>결과</dt>
+                <dd>
+                  <strong>{result}</strong>
+                  <Content />
+                </dd>
+              </dl>
               <nav class="flex flex-wrap items-baseline gap-x-5 gap-y-1" aria-label={`${name} 코드와 기록`}>
                 {links.map(({label, href}) => (
                   <a href={href}>
@@ -67,11 +79,21 @@ const groups = [...new Set(projects.map(project => project.group))];
   article + article { border-top: 1px solid #edefef; }
   h3 { font-size: 1.19rem; line-height: 1.4; letter-spacing: -.01em; font-weight: 650; }
   article:target h3 { color: var(--color-link); }
-  header p { font-size: .91rem; color: #4f5760; margin-top: .25rem; line-height: 1.55; }
+  header .roles { font-size: .91rem; color: #4f5760; margin-top: .25rem; line-height: 1.55; }
   header ul { color: #646e78; font-size: .85rem; margin-top: .45rem; }
   .intro { font-weight: 580; font-size: 1.03rem; line-height: 1.55; color: #343943; }
-  .contribution { font-size: .99rem; line-height: 1.75; margin-top: .58rem; }
-  .contribution :global(p) { margin-bottom: .55rem; }
+  .contribution {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .65rem 1rem;
+    margin-top: .9rem;
+    font-size: .98rem;
+    line-height: 1.65;
+  }
+  .contribution dt { font-weight: 550; color: #646e78; }
+  .contribution dd { font-family: var(--font-prose); }
+  .contribution strong { font-family: var(--font-sans); font-weight: 650; color: var(--color-heading); }
+  .contribution :global(p) { margin-top: .22rem; font-size: .92rem; color: #575f69; }
   nav { margin-top: .8rem; font-size: .89rem; }
   nav a { color: var(--color-link); }
   nav i { margin-right: .35rem; }
@@ -91,6 +113,7 @@ const groups = [...new Set(projects.map(project => project.group))];
     section:first-of-type { margin-top: 1.8rem; }
   }
   @media (max-width: 649px) {
+    .contribution { column-gap: .75rem; }
     section h2 { color: #616a73; font-size: 1rem; }
     header ul { margin-top: .2rem; }
     article { padding-block: 1.35rem; }

@@ -6,6 +6,7 @@ import { getProjects } from '../lib/projects';
 
 const featured = (await getProjects()).filter(project => project.data.featured);
 const { title, role, study } = frontmatter;
+const stack: string[] = frontmatter.stack ?? [];
 ---
 
 <BaseLayout section="about" description={`${title} ${role}의 프로젝트와 개발 기록`}>
@@ -21,17 +22,35 @@ const { title, role, study } = frontmatter;
 
     <div class="content bio"><Content /></div>
 
+    {stack.length > 0 && (
+      <section class="mt-9 @container" aria-labelledby="stack">
+        <h2 id="stack" class="section-head">대표 스택</h2>
+        <ul class="mt-5 grid grid-cols-4 gap-y-5 @min-[38rem]:grid-cols-8">
+          {stack.map(name => (
+            <li class="flex flex-col items-center gap-2 text-center text-xs @min-[21rem]:text-[.8rem] font-medium leading-5 text-[#505963]">
+              <img src={`/images/stack/${name.toLowerCase().replaceAll(' ', '')}.svg`}
+                width="36" height="36" alt="" class="size-9 object-contain" />
+              {name}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <section class="mt-9" aria-labelledby="featured">
       <div class="section-head flex items-baseline justify-between gap-4">
         <h2 id="featured">대표 프로젝트</h2>
         <a class="text-sm text-link hover:underline" href={menu.portfolio.href}>포트폴리오 전체 보기</a>
       </div>
-      <ul>
+      <ul class="project-list">
         {featured.map(({id, data}) => (
           <li>
             <a class="work-link grid items-baseline gap-x-4 gap-y-0.5 py-3 sm:grid-cols-[7.5rem_1fr]" href={`${menu.portfolio.href}#${id}`}>
-              <span class="font-semibold text-link">{data.name}</span>
-              <span class="text-[.96rem] text-[#4b535c]">{data.intro}</span>
+              <span class="work-name font-semibold text-link">{data.name}</span>
+              <span class="text-[.96rem]">
+                <span class="block text-[#4b535c]">{data.intro}</span>
+                <strong class="block font-semibold">{data.result}</strong>
+              </span>
             </a>
           </li>
         ))}
@@ -57,8 +76,9 @@ const { title, role, study } = frontmatter;
   .bio { margin-top: 1.45rem; }
   .section-head { border-bottom: 1px solid #e8ebef; padding-bottom: .68rem; }
   h2 { font-weight: 620; font-size: 1.22rem; }
-  li + li { border-top: 1px solid #f0f2f4; }
-  .work-link:hover span:first-child { text-decoration: underline; text-underline-offset: .2em; }
+  .bio :global(strong) { font-weight: 600; }
+  .project-list li + li { border-top: 1px solid #f0f2f4; }
+  .work-link:hover .work-name { text-decoration: underline; text-underline-offset: .2em; }
   .study { margin-top: .9rem; }
   @media (max-width: 575px) {
     header { margin-top: 1.6rem; }

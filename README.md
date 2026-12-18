@@ -13,6 +13,12 @@ Node.js 26 환경에서 처음에는 `npm ci`로 설치하고 `npm start`로 개
 [프로젝트](src/content/projects)에는 프로젝트마다 마크다운 파일을 하나씩 둡니다  
 `featured`를 `true`로 설정하면 첫 화면에도 나오고 `order`가 작을수록 앞에 나옵니다
 
+`roles: [TPM, 백엔드 개발]`처럼 역할을 나눠 적으면 포트폴리오에 한 줄씩 표시됩니다
+
+프로젝트의 문제는 `problem`에 해결 방법은 `solution`에 적습니다
+성과를 `result`에 한 줄로 쓰면 포트폴리오의 결과 항목과 첫 화면의 대표 프로젝트에 함께 표시됩니다
+마크다운 본문에는 결과를 확인한 조건이나 한계를 덧붙입니다
+
 [글 예시](src/content/posts/example.md)를 [글 폴더](src/content/posts)에 다른 이름으로 복사하고 발행할 때 `draft`를 `false`로 바꿉니다  
 공개 저장소에 올린 초안은 사이트에 표시하지 않아도 GitHub에서 읽을 수 있습니다  
 [사이트 설정](src/config/site.ts)에서 메뉴와 프로필을 수정합니다
