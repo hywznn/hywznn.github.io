@@ -25,7 +25,7 @@ const stack: string[] = frontmatter.stack ?? [];
     {stack.length > 0 && (
       <section class="mt-9 @container" aria-labelledby="stack">
         <h2 id="stack" class="section-head">대표 스택</h2>
-        <ul class="mt-5 grid grid-cols-4 gap-y-5 @min-[38rem]:grid-cols-8">
+        <ul class="mt-5 grid grid-cols-3 gap-y-5 @min-[43rem]:grid-cols-[repeat(8,1fr)_auto]">
           {stack.map(name => (
             <li class="flex flex-col items-center gap-2 text-center text-xs @min-[21rem]:text-[.8rem] font-medium leading-5 text-[#505963]">
               <img src={`/images/stack/${name.toLowerCase().replaceAll(' ', '')}.svg`}

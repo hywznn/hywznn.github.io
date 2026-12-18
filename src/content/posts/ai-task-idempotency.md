@@ -8,7 +8,7 @@ summary:
   - 서버는 버전을 검사하기 전에 멱등 키로 이력을 찾고 요청 내용까지 같으면 첫 처리 결과를 반환한다
   - 테스트에서 버전 검사를 앞으로 옮기자 저장 건수는 그대로인데 재시도 응답이 200에서 409로 바뀌었다
 categories: [트러블슈팅]
-tags: [Spring Boot, 트랜잭션, 멱등성, 동시성]
+tags: [FOWOCO, Spring Boot, 트랜잭션, 멱등성, 동시성]
 retryDiagram:
   topology: chain
   actors:

@@ -5,7 +5,11 @@ export type Post = CollectionEntry<'posts'>;
 
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => !data.draft && !data.hidden);
-  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return posts.sort((a, b) =>
+    b.data.date.getTime() - a.data.date.getTime()
+    || a.data.order - b.data.order
+    || a.id.localeCompare(b.id)
+  );
 }
 
 // 기본 카테고리는 글이 없어도 설정 순서대로 표시한다

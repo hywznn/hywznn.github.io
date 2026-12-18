@@ -2,9 +2,9 @@
 export const site = {
   name: 'hywznn',
   author: '최현준',
-  tagline: 'AI 서비스와 개발 기록',
-  title: '최현준 | 일상을 돕는 개발자',
-  description: 'AI 서비스 개발과 데이터 실험을 기록합니다.',
+  tagline: 'AI 서비스와 백엔드 개발 기록',
+  title: '일상을 돕는 개발자 최현준',
+  description: '백엔드 개발자 최현준의 기록입니다. AI 서비스의 장애 복구와 업무 설계에서 마주친 문제를 코드와 테스트로 설명합니다.',
   avatar: '/images/avatar.png',
   favicon: '/favicon.png',
   github: 'https://github.com/hywznn',

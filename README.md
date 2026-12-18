@@ -18,8 +18,11 @@ Node.js 26 환경에서 처음에는 `npm ci`로 설치하고 `npm start`로 개
 프로젝트의 문제는 `problem`에 해결 방법은 `solution`에 적습니다
 성과를 `result`에 한 줄로 쓰면 포트폴리오의 결과 항목과 첫 화면의 대표 프로젝트에 함께 표시됩니다
 마크다운 본문에는 결과를 확인한 조건이나 한계를 덧붙입니다
+한 프로젝트에서 여러 문제를 다뤘다면 [FOWOCO](src/content/projects/fowoco.md)처럼 첫 사례의 제목을 `heading`에 적고 나머지 사례를 `cases`에 추가합니다
 
 [글 예시](src/content/posts/example.md)를 [글 폴더](src/content/posts)에 다른 이름으로 복사하고 발행할 때 `draft`를 `false`로 바꿉니다  
+같은 날짜의 글은 `order`가 작을수록 먼저 나오고 순서를 생략한 글은 그 뒤에 나옵니다
+
 공개 저장소에 올린 초안은 사이트에 표시하지 않아도 GitHub에서 읽을 수 있습니다  
 [사이트 설정](src/config/site.ts)에서 메뉴와 프로필을 수정합니다
 

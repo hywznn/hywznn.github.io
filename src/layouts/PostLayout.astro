@@ -16,16 +16,14 @@ interface Props {
 }
 
 const { post, older, newer, headings } = Astro.props;
-const { title, description, date, tags, categories, summary, diagrams, retryDiagram, flowchart, chart } = post.data;
+const { title, description, tags, categories, summary, diagrams, retryDiagram, flowchart, chart } = post.data;
 const sections = headings.filter(item => item.depth === 2 || item.depth === 3);
-const formatDate = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long' });
 ---
 <BaseLayout section="blog" parent={menu.blog} title={title} description={excerpt(post)} headings={headings}>
   <article class="px-1">
     <header>
       <div class="byline">
         <a class="hover:text-link" href={site.github}>{site.author}</a>
-        <time datetime={date.toISOString()}>{formatDate.format(date)} 기록</time>
       </div>
       <h1>{title}</h1>
       {description && <p>{description}</p>}
@@ -78,8 +76,6 @@ const formatDate = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', da
 <style>
   header, .takeaways { word-break: keep-all; overflow-wrap: anywhere; }
   .byline {
-    display: flex;
-    gap: .95rem;
     margin-top: 2.6rem;
     font-size: .84rem;
     color: #707780;

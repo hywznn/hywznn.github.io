@@ -7,6 +7,7 @@ import { getProjects } from '../lib/projects';
 const projects = await Promise.all((await getProjects()).map(async project => ({
   id: project.id,
   ...project.data,
+  studies: [project.data, ...project.data.cases],
   Content: (await render(project)).Content,
 })));
 const groups = [...new Set(projects.map(project => project.group))];
@@ -30,7 +31,7 @@ const groups = [...new Set(projects.map(project => project.group))];
     {groups.map(group => (
       <section>
         <h2>{group}</h2>
-        {projects.filter(project => project.group === group).map(({id, name, roles, intro, problem, solution, result, stack, Content, links}) => (
+        {projects.filter(project => project.group === group).map(({id, name, roles, intro, stack, Content, studies}) => (
           <article id={id} aria-labelledby={`${id}-name`}>
             <header>
               <h3 id={`${id}-name`}>{name}</h3>
@@ -43,25 +44,31 @@ const groups = [...new Set(projects.map(project => project.group))];
             </header>
             <div class="min-w-0">
               <p class="intro">{intro}</p>
-              <dl class="contribution">
-                <dt>문제</dt>
-                <dd>{problem}</dd>
-                <dt>해결</dt>
-                <dd>{solution}</dd>
-                <dt>결과</dt>
-                <dd>
-                  <strong>{result}</strong>
-                  <Content />
-                </dd>
-              </dl>
-              <nav class="flex flex-wrap items-baseline gap-x-5 gap-y-1" aria-label={`${name} 코드와 기록`}>
-                {links.map(({label, href}) => (
-                  <a href={href}>
-                    {href.startsWith('https://github.com/') && <i class="fa-brands fa-github" aria-hidden="true"></i>}
-                    {label}
-                  </a>
-                ))}
-              </nav>
+              {studies.map(({heading, problem, solution, result, note, links}, index) => (
+                <div class="study">
+                  {heading && <h4>{heading}</h4>}
+                  <dl class="contribution">
+                    <dt>문제</dt>
+                    <dd>{problem}</dd>
+                    <dt>해결</dt>
+                    <dd>{solution}</dd>
+                    <dt>결과</dt>
+                    <dd>
+                      <strong>{result}</strong>
+                      {index === 0 && <Content />}
+                      {note && <p>{note}</p>}
+                    </dd>
+                  </dl>
+                  <nav class="flex flex-wrap items-baseline gap-x-5 gap-y-1" aria-label={`${name} ${heading ?? ''} 관련 기록`}>
+                    {links.map(({label, href}) => (
+                      <a href={href}>
+                        {href.startsWith('https://github.com/') && <i class="fa-brands fa-github" aria-hidden="true"></i>}
+                        {label}
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+              ))}
             </div>
           </article>
         ))}
@@ -82,6 +89,9 @@ const groups = [...new Set(projects.map(project => project.group))];
   header .roles { font-size: .91rem; color: #4f5760; margin-top: .25rem; line-height: 1.55; }
   header ul { color: #646e78; font-size: .85rem; margin-top: .45rem; }
   .intro { font-weight: 580; font-size: 1.03rem; line-height: 1.55; color: #343943; }
+  .study h4 { font-size: 1rem; line-height: 1.5; font-weight: 620; margin-top: 1.35rem; }
+  .study + .study { margin-top: 1.35rem; border-top: 1px solid #edf0f3; }
+  .study h4 + .contribution { margin-top: .6rem; }
   .contribution {
     display: grid;
     grid-template-columns: max-content 1fr;

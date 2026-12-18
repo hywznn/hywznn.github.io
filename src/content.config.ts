@@ -25,6 +25,7 @@ const posts = defineCollection({
     title: label,
     date: z.coerce.date(),
     written: z.coerce.date().optional(),
+    order: z.number().int().default(Number.MAX_SAFE_INTEGER),
     description: z.string().trim().optional(),
     summary: z.array(label).length(3, '요약은 세 줄로 적어주세요'),
     flowchart: z.object({
@@ -43,21 +44,27 @@ const posts = defineCollection({
   }),
 });
 
-// 프로젝트마다 Markdown 파일 하나로 소개와 포트폴리오를 함께 관리합니다
+const caseStudy = z.object({
+  heading: label.optional(),
+  note: label.optional(),
+  problem: label,
+  solution: label,
+  result: label,
+  links: z.array(z.object({ label, href: label })),
+});
+
+// 첫 사례의 result는 About에서도 쓰고 나머지 사례는 포트폴리오에서만 보여줍니다
 const projects = defineCollection({
   loader: glob({ base: './src/content/projects', pattern: '*.md' }),
-  schema: z.object({
+  schema: caseStudy.extend({
     name: label,
     order: z.number().int(),
     featured: z.boolean().default(false),
     group: label,
     intro: label,
-    problem: label,
-    solution: label,
-    result: label,
     roles: z.array(label).min(1),
     stack: z.array(label),
-    links: z.array(z.object({ label, href: label })),
+    cases: z.array(caseStudy.extend({ heading: label })).default([]),
   }),
 });
 
