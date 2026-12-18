@@ -1,0 +1,111 @@
+---
+// Peter Anchor의 교차 검증 점수를 원본 파일별로 나열했다
+// 확률에 100을 곱하고 버림해도 정수 기준점 이상인지 비교한 결과는 같다
+// https://github.com/hywznn/peter-anchor-risk-modeling/blob/1410f61a65270f658b43d6da930213ab532d2c35/outputs/rocket_imu_model_metrics.json
+const groups = [
+  { name: '낙상 감지', rows: [
+    { label: '앞으로', scores: [85, 93, 96, 99, 99, 100, 100, 100, 100] },
+    { label: '뒤로', scores: [85, 57, 2, 72, 98, 46, 65, 73, 68] },
+    { label: '오른쪽으로', scores: [97, 97, 75, 66, 99, 99, 100, 100, 100] },
+    { label: '왼쪽으로', scores: [41, 41, 70, 85, 53, 5, 33, 40, 39] },
+    { label: '무릎부터', scores: [83, 70, 78, 83, 99, 99, 99, 99, 99] },
+  ] },
+  { name: '일상 동작 오탐', rows: [
+    { label: '계단 오르기', scores: [98, 99, 91, 92, 92, 0, 0, 23, 3] },
+    { label: '계단 내려가기', scores: [0, 1, 8, 0, 2, 1, 4, 3, 4] },
+    { label: '걷기', scores: [0, 0, 0, 0, 0, 0, 0, 0, 0] },
+    { label: '뛰기', scores: [0, 0, 0, 0, 0, 0, 0, 11, 4] },
+    { label: '스텝 밟기', scores: [3, 1, 6, 1, 14, 2, 5, 0, 5] },
+    { label: '앉기', scores: [25, 32, 45, 12, 29, 95, 91, 88, 82] },
+    { label: '빠르게 앉기', scores: [5, 5, 5, 3, 0, 0, 0, 0, 0] },
+    { label: '점프', scores: [10, 5, 2, 0, 7, 1, 1, 15, 10] },
+  ] },
+];
+
+const thresholds = [50, 30, 10];
+---
+
+<figure class="experiment">
+  <figcaption class="text-lg font-semibold text-heading">판정 기준을 바꿔 보면</figcaption>
+  <div class="mt-1 mb-4 text-sm text-muted">각 줄은 원본 기록 하나를 아홉 구간으로 나눈 결과다<br/>낙상으로 판정한 구간만 색칠했다</div>
+
+  <fieldset class="flex min-w-0 flex-wrap gap-2">
+    <legend class="sr-only">낙상으로 분류할 최소 점수</legend>
+    {thresholds.map(cutoff => (
+      <>
+        <input type="radio" class="sr-only" name="cutoff" id={`cutoff-${cutoff}`} checked={cutoff === 30}/>
+        <label for={`cutoff-${cutoff}`}>{cutoff}점</label>
+        <div class="matrix order-last mt-3 grid w-full gap-x-7 gap-y-4">
+          {groups.map(({ name, rows }) => {
+            const count = (scores: number[]) => scores.filter(score => score >= cutoff).length;
+            const total = rows.reduce((sum, row) => sum + count(row.scores), 0);
+            return (
+              <div class="group-data">
+                <div class="mb-2 flex items-center justify-between text-[.95rem] font-semibold">
+                  <span>{name}</span>
+                  <span>{rows.length * 9}구간 중 {total}개</span>
+                </div>
+                {rows.map(({ label, scores }) => (
+                  <div class="record">
+                    <span>{label}</span>
+                    <span class="windows" aria-hidden="true">
+                      {scores.map(score => <span class:list={{ detected: score >= cutoff }}></span>)}
+                    </span>
+                    <span class="text-right tabular-nums">{count(scores)}<span class="sr-only">개</span></span>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+          <div class="col-span-full text-sm leading-relaxed text-[#49586c]">
+            {cutoff === 50 && '왼쪽으로 넘어진 기록에서는 아홉 구간 중 세 구간만 잡혔다'}
+            {cutoff === 30 && '50점과 비교하면 왼쪽으로 넘어진 기록에서 다섯 구간이 더 잡혔고 뒤로 넘어진 기록에서 한 구간이 더 잡혔다'}
+            {cutoff === 10 && '30점에서 놓쳤던 두 구간은 여전히 놓쳤고 일상 동작을 낙상으로 잘못 본 구간만 아홉 개 더 늘었다'}
+          </div>
+        </div>
+      </>
+    ))}
+  </fieldset>
+</figure>
+
+<style>
+  .experiment {
+    margin-top: 1.5rem;
+    word-break: keep-all;
+    container-type: inline-size;
+    padding: clamp(.85rem, 2vw, 1.5rem);
+    background: #f7f9fc;
+    border-radius: 1rem;
+    font-family: var(--font-sans);
+  }
+  label {
+    cursor: pointer;
+    border: 1px solid #ccd6e4;
+    border-radius: 2rem;
+    padding: .3rem 1rem;
+    background: white;
+    font-size: .9rem;
+    color: #45556c;
+  }
+  label:hover { border-color: #396db4; }
+  input:checked + label { background: #29599a; border-color: #29599a; color: white; }
+  input:focus-visible + label { outline: 2px solid var(--color-link); outline-offset: 3px; }
+  input:not(:checked) + label + .matrix { display: none; }
+  @container (min-width: 565px) {
+    .matrix { grid-template-columns: 1fr 1fr; column-gap: 2.25rem; }
+  }
+  .group-data { --ink: #285d9e; --tile: #487bc1; color: var(--ink); }
+  .group-data + .group-data { --ink: #984316; --tile: #ce6933; }
+  .record {
+    display: grid;
+    grid-template-columns: 5.3rem 1fr 1rem;
+    gap: .5rem;
+    align-items: center;
+    color: #394354;
+    font-size: .87rem;
+    line-height: 1.85rem;
+  }
+  .windows { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+  .windows span { background: #dfe5ed; height: 1rem; border-radius: 3px; }
+  .windows .detected { background: var(--tile); }
+</style>

@@ -1,0 +1,38 @@
+---
+import type { Post } from '../lib/posts';
+
+interface Props {
+  diagrams: NonNullable<Post['data']['diagrams']>;
+}
+const { diagrams } = Astro.props;
+---
+
+<fieldset class="mt-7 flex min-w-0 flex-wrap items-center gap-2">
+  <legend class="sr-only">그림 선택</legend>
+  {diagrams.map(({ label, src, alt }, index) => (
+    <>
+      <input class="sr-only" type="radio" name="diagram" id={`diagram-${index}`} checked={index === 0} />
+      <label for={`diagram-${index}`}>{label}</label>
+      <img class="order-last mt-2 w-full rounded-xl" {src} {alt} />
+    </>
+  ))}
+</fieldset>
+
+<style>
+  label {
+    cursor: pointer;
+    padding: .3rem .85rem;
+    border-radius: 2rem;
+    border: 1px solid #edc7cd;
+    color: #923448;
+    font-size: .91rem;
+    white-space: nowrap;
+  }
+  label:hover { background: #fff5f6; }
+  input:focus-visible + label { outline: 2px solid var(--color-link); outline-offset: 2px; }
+  input:checked + label { color: white; background: #ad3651; border-color: #ad3651; }
+  input:not(:checked) + label + img { display: none; }
+  @media (max-width: 420px) {
+    label { padding: .32rem .56rem; font-size: .83rem; }
+  }
+</style>

@@ -1,0 +1,40 @@
+---
+import { menu } from '../config/site';
+import { categoryUrl, topicCounts, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+  selected?: string;
+}
+
+const { posts, selected } = Astro.props;
+const categories = [...topicCounts(posts, 'categories').keys()];
+---
+
+<nav class="mt-4 flex flex-wrap gap-2" aria-label="블로그 카테고리">
+  <a href={menu.blog.href} aria-current={!selected ? 'page' : undefined}>전체</a>
+  {categories.map(label => (
+    <a href={categoryUrl(label)} aria-current={selected === label ? 'page' : undefined}>{label}</a>
+  ))}
+</nav>
+
+<style>
+  nav > * {
+    font-size: .875rem;
+    line-height: 1.5;
+    padding: .25rem .5rem;
+    border: 1px solid currentColor;
+    border-radius: .25rem;
+    color: #6c757d;
+    transition: background-color .15s ease, color .15s ease;
+  }
+  a:hover, a:focus-visible, a[aria-current]:not(:first-child) {
+    color: white;
+    background-color: #6c757d;
+    border-color: #6c757d;
+  }
+  @media (width < 390px) {
+    nav { gap: .25rem; }
+    nav > * { font-size: .8125rem; padding: .32rem .28rem; }
+  }
+</style>

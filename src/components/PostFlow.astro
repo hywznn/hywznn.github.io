@@ -1,0 +1,71 @@
+---
+import type { Post } from '../lib/posts';
+
+interface Props { flow: NonNullable<Post['data']['flowchart']> }
+const { title, steps, end } = Astro.props.flow;
+---
+
+<figure class="flowchart">
+  <figcaption>{title}</figcaption>
+  <ol>
+    {steps.map(([stage, value, branch, result]) => (
+      <li>
+        <div class="stage"><span>{stage}</span><strong>{value}</strong></div>
+        <svg class="across" width="100%" height="12" aria-hidden="true">
+          <line x1="0" y1="6" x2="100%" y2="6" />
+          <path d="m-6 2 5 4-5 4" />
+        </svg>
+        <div class="branch"><span>{branch}</span><strong>{result}</strong></div>
+        <svg class="down" width="12" height="24" viewBox="0 0 12 24" aria-hidden="true">
+          <path d="M6 0V22M2 17l4 5 4-5"/>
+        </svg>
+      </li>
+    ))}
+    <li><div class="end">{end}</div></li>
+  </ol>
+</figure>
+
+<style>
+  .flowchart {
+    margin-top: 1.45rem;
+    padding: 1.2rem clamp(.7rem, 3vw, 1.6rem) 1.5rem;
+    border: 1px solid #e0e7ef;
+    border-radius: .9rem;
+    color: #2d4258;
+    font-size: .94rem;
+    line-height: 1.5;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    container-type: inline-size;
+  }
+  figcaption { font-size: 1.06rem; font-weight: 600; margin-bottom: 1rem; color: #273950; }
+  li { display: grid; grid-template-columns: 1fr clamp(2rem, 9%, 4.25rem) 1fr; text-align: center; }
+  .stage, .branch, .end {
+    align-content: center;
+    display: grid;
+    gap: .12rem .75rem;
+    padding: .72rem .5rem;
+    border-radius: .65rem;
+  }
+  .stage { background: #f0f5fc; color: #3e5777; }
+  .stage strong { color: #174c89; }
+  .branch { background: #f6f8fa; color: #536174; }
+  .branch strong { color: #313f50; }
+  strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .end { background: #e6f0ff; color: #1d518e; font-weight: 600; }
+  svg { stroke: #839bb8; stroke-width: 1.4; fill: none; }
+  .across { align-self: center; }
+  .across path { transform: translateX(100%); }
+  .down { grid-column: 1; justify-self: center; }
+  @container (min-width: 600px) {
+    .stage, .branch { display: flex; align-items: center; justify-content: space-between; padding: .8rem 1.1rem; }
+    .stage span, .branch span { text-align: left; }
+    strong { flex-shrink: 0; }
+  }
+  @container (max-width: 400px) {
+    figcaption { font-size: .98rem; }
+    li { font-size: .86rem; grid-template-columns: 1fr 1.5rem 1fr; }
+    .stage, .branch, .end { padding: .6rem .32rem; }
+  }
+</style>

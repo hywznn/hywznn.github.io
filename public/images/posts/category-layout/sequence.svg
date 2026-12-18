@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 218" font-family="system-ui, sans-serif" text-anchor="middle">
+  <title>프로젝트 버튼을 누르고 글 목록이 보이기까지</title>
+  <defs>
+    <marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="#56769e"/>
+    </marker>
+  </defs>
+  <rect width="540" height="218" fill="#f5f7fb"/>
+  <path d="M72 50V204M270 50V204M468 50V204" stroke="#c0ccdc" stroke-dasharray="5 4" stroke-width="1.6"/>
+  <rect x="15" y="14" width="114" height="36" rx="8" fill="#fff2f4" stroke="#edc7cd"/>
+  <rect x="213" y="14" width="114" height="36" rx="8" fill="#eaf2fe" stroke="#acc8ee"/>
+  <rect x="411" y="14" width="114" height="36" rx="8" fill="white" stroke="#c5d3e3"/>
+  <g font-weight="650" font-size="17">
+    <text x="72" y="38" fill="#a6354c">독자</text>
+    <text x="270" y="38" fill="#265aa2">브라우저</text>
+    <text x="468" y="38" fill="#394962">서버</text>
+  </g>
+  <g font-size="16" font-weight="500" fill="#394962">
+    <text x="171" y="77">프로젝트 선택</text>
+    <text x="369" y="113">목록 페이지 요청</text>
+    <text x="369" y="149">미리 만든 HTML 응답</text>
+    <text x="171" y="185">프로젝트 글 목록 표시</text>
+  </g>
+  <g marker-end="url(#tip)" stroke="#56769e" stroke-width="1.7">
+    <path d="M72 86H267"/>
+    <path d="M270 122H465"/>
+    <path d="M468 158H273" stroke-dasharray="5 3"/>
+    <path d="M270 194H75" stroke-dasharray="5 3"/>
+  </g>
+</svg>

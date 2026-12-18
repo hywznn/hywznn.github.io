@@ -1,0 +1,24 @@
+---
+import { dateLabel, excerpt, postUrl, type Post } from '../lib/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+---
+<article class="card-wrapper rounded-[10px] bg-white">
+  <a href={postUrl(post)} class="block rounded-[inherit] p-4 transition-colors hover:bg-[#f4f5f6] md:p-7 md:pb-5">
+    <h2 class="mt-2 mb-2 line-clamp-2 text-xl leading-[1.2] md:mt-0">{post.data.title}</h2>
+    <p class="mb-4 line-clamp-2 font-prose text-[1.08rem] leading-normal text-muted panel:text-[1.03rem]">{excerpt(post)}</p>
+    <div class="flex items-center gap-x-7 text-[.9rem] text-muted">
+      <time datetime={post.data.date.toISOString()} class="shrink-0">
+        <i class="far fa-calendar fa-fw mr-1" aria-hidden="true"></i> {dateLabel(post.data.date)}
+      </time>
+      {post.data.categories.length > 0 && (
+        <span class="truncate"><i class="far fa-folder-open fa-fw mr-1" aria-hidden="true"></i> {post.data.categories.join(', ')}</span>
+      )}
+    </div>
+  </a>
+</article>
+<style>
+  .card-wrapper :is(h2, p) { word-break: keep-all; overflow-wrap: anywhere; }
+  .card-wrapper h2 { text-wrap: balance; }
+  .card-wrapper { box-shadow: rgb(104 104 104 / 5%) 0 2px 6px, rgb(211 209 209 / 15%) 0 0 0 1px; }
+</style>

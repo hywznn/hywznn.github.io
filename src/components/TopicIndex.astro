@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { categoryUrl, tagUrl, getPosts, topicCounts } from '../lib/posts';
+
+interface Props { kind: 'categories' | 'tags' }
+const { kind } = Astro.props;
+const isTag = kind === 'tags';
+const topics = [...topicCounts(await getPosts(), kind)];
+if (isTag) topics.sort(([a], [b]) => a.localeCompare(b, 'ko'));
+---
+<BaseLayout section="blog" title={isTag ? 'Tags' : 'Categories'}>
+  <div class="mt-10 px-1 desktop:mt-12">
+    {topics.map(([label, count]) => (
+      <a class:list={[isTag ? 'tag mr-3 mb-4' : 'mb-4 flex items-center rounded-lg border border-[#efefef] px-5 py-4 hover:bg-sidebar']}
+        href={isTag ? tagUrl(label) : categoryUrl(label)}>
+        {!isTag && <i class="far fa-folder-open mr-3 text-muted"></i>}
+        {label}<span class="ml-2.5 text-xs text-muted">{count}</span>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

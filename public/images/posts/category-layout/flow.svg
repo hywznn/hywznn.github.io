@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 218" font-family="system-ui, sans-serif" text-anchor="middle">
+  <title>Jekyll이 글을 카테고리별로 모아 페이지를 만드는 흐름</title>
+  <defs>
+    <marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0 0L6 3L0 6Z" fill="#7d90aa"/>
+    </marker>
+  </defs>
+  <rect width="540" height="218" fill="#f5f7fb"/>
+  <g font-weight="650" font-size="17" fill="#394962">
+    <text x="87" y="32">글에 적은 분류</text>
+    <text x="270" y="32">Jekyll</text>
+    <text x="453" y="32">목록 페이지</text>
+  </g>
+  <g stroke="#7d90aa" fill="none" stroke-width="1.6" marker-end="url(#tip)">
+    <path d="M157 70H196"/>
+    <path d="M157 125C180 125 173 88 196 88"/>
+    <path d="M157 180H196"/>
+    <path d="M342 80H380"/>
+    <path d="M342 168H380"/>
+  </g>
+  <g fill="#fff" stroke="#c5d3e3">
+    <rect x="18" y="50" width="138" height="40" rx="8"/>
+    <rect x="18" y="105" width="138" height="40" rx="8"/>
+    <rect x="18" y="160" width="138" height="40" rx="8"/>
+  </g>
+  <g fill="#eaf2fe" stroke="#acc8ee">
+    <rect x="200" y="50" width="140" height="60" rx="9"/>
+    <rect x="384" y="50" width="138" height="60" rx="9"/>
+  </g>
+  <g fill="#fff2f4" stroke="#edc7cd">
+    <rect x="200" y="138" width="140" height="60" rx="9"/>
+    <rect x="384" y="138" width="138" height="60" rx="9"/>
+  </g>
+  <g font-size="16" font-weight="550">
+    <g fill="#265aa2">
+      <text x="87" y="76">프로젝트</text>
+      <text x="87" y="131">프로젝트</text>
+      <text x="270" y="86">글 두 편을 모음</text>
+      <text x="453" y="86">프로젝트</text>
+    </g>
+    <g fill="#a6354c">
+      <text x="87" y="186">실험 노트</text>
+      <text x="270" y="174">글 한 편을 모음</text>
+      <text x="453" y="174">실험 노트</text>
+    </g>
+  </g>
+</svg>

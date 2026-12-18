@@ -1,0 +1,95 @@
+--- a/src/test/java/com/fowoco/server/airun/AiRunApiIntegrationTest.java
++++ b/src/test/java/com/fowoco/server/airun/AiRunApiIntegrationTest.java
+@@ -418,6 +418,20 @@
+ 
+     @Test
+     void acceptedCandidateCreatesOneCaseAndThreeTasksIdempotently() throws Exception {
++        checkDecisionReplay(false, false);
++    }
++
++    @org.junit.jupiter.api.RepeatedTest(5)
++    void sameDecisionInParallel() throws Exception {
++        checkDecisionReplay(true, false);
++    }
++
++    @org.junit.jupiter.api.RepeatedTest(5)
++    void differentKeysInParallel() throws Exception {
++        checkDecisionReplay(true, true);
++    }
++
++    private void checkDecisionReplay(boolean parallel, boolean otherKey) throws Exception {
+         reset(runtimeClient);
+         runtimeCalls.set(0);
+         when(runtimeClient.analyze(any(), any())).thenAnswer(invocation -> {
+@@ -452,23 +466,48 @@
+                   "decisions":[{"candidate_id":"%s","action":"ACCEPT"}]
+                 }
+                 """.formatted(expectedVersion, candidateId);
+-        HttpResponse<String> first = post(
+-                "/api/v1/ai-runs/" + aiRunId + "/candidate-decisions",
+-                decisionBody,
+-                tokenA,
+-                "candidate-decision-001"
+-        );
+-        HttpResponse<String> repeated = post(
+-                "/api/v1/ai-runs/" + aiRunId + "/candidate-decisions",
+-                decisionBody,
+-                tokenA,
+-                "candidate-decision-001"
+-        );
++        String url = "/api/v1/ai-runs/" + aiRunId + "/candidate-decisions";
++        String key = "candidate-decision-001";
++        HttpResponse<String> first;
++        HttpResponse<String> repeated;
++        if (!parallel) {
++            first = post(url, decisionBody, tokenA, key);
++            repeated = post(url, decisionBody, tokenA, key);
++        } else {
++            var start = new java.util.concurrent.CyclicBarrier(2);
++            var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
++            try {
++                var left = pool.submit(() -> {
++                    start.await(5, TimeUnit.SECONDS);
++                    return post(url, decisionBody, tokenA, key);
++                });
++                var right = pool.submit(() -> {
++                    start.await(5, TimeUnit.SECONDS);
++                    return post(url, decisionBody, tokenA, otherKey ? "second-key" : key);
++                });
++                var a = left.get(20, TimeUnit.SECONDS);
++                var b = right.get(20, TimeUnit.SECONDS);
++                first = a.statusCode() == 200 ? a : b;
++                repeated = first == a ? b : a;
++            } finally {
++                pool.shutdownNow();
++            }
++        }
+ 
+         assertThat(first.statusCode()).isEqualTo(200);
+-        assertThat(repeated.statusCode()).isEqualTo(200);
+-        assertThat(JsonPath.<String>read(repeated.body(), "$.decision_batch_id"))
+-                .isEqualTo(JsonPath.read(first.body(), "$.decision_batch_id"));
++        if (otherKey) {
++            assertThat(repeated.statusCode()).isEqualTo(409);
++            assertThat(repeated.body()).contains("AI_RUN_VERSION_CONFLICT");
++        } else {
++            assertThat(repeated.statusCode()).isEqualTo(200);
++            for (String field : List.of("$.decision_batch_id", "$.case_id")) {
++                assertThat(JsonPath.<String>read(repeated.body(), field))
++                        .isEqualTo(JsonPath.<String>read(first.body(), field));
++            }
++        }
++        assertThat(jdbcTemplate.queryForObject(
++                "SELECT COUNT(*) FROM workflow_case WHERE company_id = ?",
++                Integer.class, COMPANY_A)).isEqualTo(1);
+         UUID caseId = UUID.fromString(JsonPath.read(first.body(), "$.case_id"));
+         assertThat(JsonPath.<List<String>>read(first.body(), "$.task_ids")).hasSize(3);
+         assertThat(jdbcTemplate.queryForObject(
+@@ -556,6 +595,7 @@
+                 "AI_RUN_CANDIDATES_DECIDED"
+         );
+ 
++        if (parallel) return;
+         HttpResponse<String> reusedKeyWithDifferentPayload = post(
+                 "/api/v1/ai-runs/" + aiRunId + "/candidate-decisions",
+                 """

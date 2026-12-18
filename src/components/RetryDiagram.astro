@@ -1,0 +1,176 @@
+---
+import type { Post } from '../lib/posts';
+
+type Diagram = NonNullable<Post['data']['retryDiagram']>;
+interface Props { diagram: Diagram }
+const { actors, topology, flow, request, lost, retries } = Astro.props.diagram;
+const common = lost ? [...request, lost] : request;
+const views = ['아키텍처', '데이터 흐름', '시퀀스 다이어그램'];
+---
+
+<fieldset class="viewer">
+  <legend class="sr-only">그림 선택</legend>
+  {views.map((view, i) => (
+    <>
+      <input class="sr-only" type="radio" id={`view-${i}`} name="diagram-view" checked={i === 2} />
+      <label for={`view-${i}`}>{view}</label>
+    </>
+  ))}
+
+  <div class:list={['panel', 'architecture', topology]}>
+    {actors.map(([name, role]) => (
+      <div class="node"><b>{name}</b><span>{role}</span></div>
+    ))}
+  </div>
+
+  <ol class="panel flow">
+    {flow.map(([step, detail], i) => (
+      <li><span class="step">{i + 1}</span><div><b>{step}</b><div>{detail}</div></div></li>
+    ))}
+  </ol>
+
+  <div class="panel sequence">
+    <div class="actors" aria-hidden="true">
+      {actors.map(([name]) => <b>{name}</b>)}
+    </div>
+    <fieldset class="branches">
+      <legend class="sr-only">비교할 상황</legend>
+      {retries.map(({ label, messages, result }, i) => (
+        <>
+          <input class="sr-only" type="radio" name="retry" id={`retry-${i}`} checked={i === 0} />
+          <label for={`retry-${i}`}>{label}</label>
+          <div class="path" role="group" aria-label={label}>
+            <ol class="lifelines">
+              {[...common, ...messages].map(([from, to, text], j) => (
+                <li
+                  class:list={{ back: from > to, lost: !!lost && j === request.length, second: j >= common.length }}
+                  style={{ gridRow: j + 1, gridColumn: `${Math.min(from, to)} / ${Math.max(from, to)}` }}
+                >
+                  <span class="sr-only">{actors[from-1][0]}에서 {actors[to-1][0]}로 </span>
+                  <span class="caption">{text}</span>
+                </li>
+              ))}
+            </ol>
+            <p class="outcome" role="status">{result}</p>
+          </div>
+        </>
+      ))}
+    </fieldset>
+  </div>
+</fieldset>
+
+<style>
+  fieldset { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; }
+  .viewer { margin-top: 1.75rem; gap: .5rem; font-size: .92rem; line-height: 1.5; word-break: keep-all; }
+  label { cursor: pointer; font-weight: 500; padding: .4rem .9rem; border-radius: 2rem; white-space: nowrap; }
+  .viewer > label { border: 1px solid #e9c4cc; color: #913249; }
+  .viewer > label:hover { background: #fff5f6; }
+  .viewer > input:checked + label { color: white; background: #a73250; border-color: #a73250; }
+  input:focus-visible + label { outline: 2px solid var(--color-link); outline-offset: 2px; }
+  .panel {
+    width: 100%;
+    margin-top: .45rem;
+    border: 1px solid #e2e8f0;
+    border-radius: .9rem;
+    padding: 1.25rem;
+    color: #47596e;
+    background: white;
+  }
+  .panel, .branches input:not(:checked) + label + .path { display: none; }
+  #view-0:checked ~ .architecture, #view-1:checked ~ .flow { display: grid; }
+  #view-2:checked ~ .sequence { display: flex; flex-direction: column; }
+  b { color: #223852; font-weight: 600; }
+  .actors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
+  .actors b { margin: auto; padding: .4rem 1rem; background: #f0f4f9; border-radius: .5rem; }
+  .actors b:nth-child(2) { color: #1b549b; background: #e9f2ff; }
+  .branches { justify-content: center; gap: .2rem; }
+  .branches label { margin-top: .85rem; color: #526070; background: #f4f6f9; font-size: .87rem; }
+  .branches label:hover { background: #e6edf7; }
+  .branches input:checked + label { color: #174f91; background: #e6f1ff; box-shadow: inset 0 0 0 1px #a4c5ef; }
+  .path { order: -1; width: 100%; }
+  .lifelines {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 auto;
+    width: 66.6667%;
+    padding-block: .6rem 1rem;
+    border-inline: 1px dashed #c4d0df;
+  }
+  .lifelines::before { content: ''; position: absolute; inset: 0 auto 0 50%; border-left: 1px dashed #c4d0df; }
+  .lifelines li {
+    position: relative;
+    min-height: 2.55rem;
+    padding: .6rem 0 .14rem;
+    align-content: end;
+    text-align: center;
+    font-size: .88rem;
+    line-height: 1.35;
+    color: #53667d;
+    border-bottom: 1.5px solid currentColor;
+  }
+  .lifelines li::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -4.5px;
+    border-block: 4px solid transparent;
+    border-left: 7px solid currentColor;
+  }
+  .lifelines .back { border-bottom-style: dashed; }
+  .lifelines .back::after { right: auto; left: 0; transform: rotate(180deg); }
+  .lifelines .lost { color: #af3a51; margin-left: 10%; }
+  .lifelines .lost::after {
+    width: .7rem;
+    height: .7rem;
+    border: none;
+    bottom: -.4rem;
+    background: linear-gradient(45deg, transparent 42%, currentColor 43% 57%, transparent 58%),
+                linear-gradient(-45deg, transparent 42%, currentColor 43% 57%, transparent 58%);
+  }
+  .lifelines .second { color: #195fae; }
+  .caption { position: relative; padding-inline: .18rem; background: white; }
+  .outcome {
+    margin-top: .45rem;
+    font-weight: 600;
+    font-size: .98rem;
+    text-align: center;
+    text-wrap: balance;
+    color: #204b7b;
+  }
+  .node { position: relative; padding: .85rem .45rem; border-radius: .6rem; text-align: center; background: #f1f5f9; }
+  .node b { display: block; margin-bottom: .25rem; }
+  .branch { grid-template-columns: 1fr 1fr; gap: 2.5rem 1rem; }
+  .branch .node:first-child { grid-column: span 2; width: 60%; justify-self: center; background: #e9f2ff; }
+  .branch .node:not(:first-child)::before {
+    content: ''; position: absolute; bottom: 100%; height: 1.25rem; width: calc(50% + .5rem);
+    left: 50%; border-left: 1px solid #94aac4; border-top: 1px solid #94aac4;
+  }
+  .branch .node:last-child::before { left: auto; right: 50%; transform: scaleX(-1); }
+  .branch .node:first-child::after { content: ''; position: absolute; top: 100%; left: 50%; height: 1.25rem; border-left: 1px solid #94aac4; }
+  .chain { grid-template-columns: repeat(3, 1fr); gap: 1.7rem; }
+  .chain .node:not(:last-child)::after {
+    content: ''; position: absolute; left: 100%; top: 50%; width: 1.7rem; border-top: 1px solid #94aac4;
+  }
+  .chain .node:nth-child(2) { background: #e9f2ff; }
+  .flow li { display: flex; gap: .9rem; position: relative; align-items: baseline; }
+  .flow li:not(:last-child) { padding-bottom: 1.1rem; }
+  .step { flex: 0 0 1.65rem; line-height: 1.65rem; border-radius: 50%; background: #e9f2ff; color: #1b549b; text-align: center; }
+  .flow li:not(:last-child)::before { content: ''; position: absolute; left: .825rem; top: 1.65rem; bottom: 0; border-left: 1px solid #c5d9f0; }
+  @media (width < 576px) {
+    .viewer { font-size: .84rem; gap: .35rem; }
+    label { padding: .42rem .6rem; }
+    .panel { padding: 1rem .55rem; }
+    .actors b { padding: .36rem .54rem; }
+    .lifelines li { font-size: .8rem; min-height: 2.45rem; }
+    .outcome { font-size: .9rem; }
+    .branches label { font-size: .82rem; }
+    .chain { grid-template-columns: 1fr; gap: 1.2rem; }
+    .chain .node:not(:last-child)::after { left: 50%; height: 1.2rem; width: 0; top: 100%; border-left: 1px solid #94aac4; }
+  }
+  @media (width < 370px) {
+    .viewer, .branches label { font-size: .79rem; }
+    label { padding-inline: .45rem; }
+    .lifelines li { font-size: .75rem; }
+  }
+</style>

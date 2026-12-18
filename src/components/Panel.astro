@@ -1,0 +1,55 @@
+---
+import { postUrl, tagUrl, type Post } from '../lib/posts';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  posts: Post[];
+  headings?: MarkdownHeading[];
+}
+
+const { posts, headings = [] } = Astro.props;
+const sections = headings.filter(({depth}) => depth === 2 || depth === 3);
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.data.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 10);
+---
+
+<aside id="panel-wrapper" aria-label="추천 글과 태그" class="hidden min-w-0 pt-12 pr-3 pl-2 text-muted panel:block">
+  <div class="space-y-16 pb-16">
+    {posts.length > 0 && (
+      <section>
+        <h2>Recent Posts</h2>
+        <ul class="space-y-1.5">
+          {posts.slice(0, 5).map(post => (
+            <li class="truncate"><a href={postUrl(post)} class="hover:text-link" title={post.data.title}>{post.data.title}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+    {tags.length > 0 && (
+      <section>
+        <h2>Trending Tags</h2>
+        <div class="flex flex-wrap gap-x-1.5 gap-y-2">
+          {tags.map(([tag]) => <a href={tagUrl(tag)} class="tag">{tag}</a>)}
+        </div>
+      </section>
+    )}
+  </div>
+  {sections.length > 0 && (
+    <section class="sticky top-8 mb-12 max-h-[80vh] overflow-auto">
+      <h2>Contents</h2>
+      <ul class="space-y-1.5">
+        {sections.map(h => <li class:list={{ 'pl-3': h.depth === 3 }}>
+          <a href={'#' + h.slug} class="hover:text-link">{h.text}</a>
+        </li>)}
+      </ul>
+    </section>
+  )}
+</aside>
+
+<style>
+  section { border-left: 1px solid #f3f3f3; padding-left: 1rem; font-size: .9rem; }
+  h2 { font-size: 1rem; line-height: 1.5; font-weight: 600; color: #585858; margin-bottom: .75rem; }
+</style>

@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryTabs from '../../components/CategoryTabs.astro';
+import { postUrl, tagUrl, categoryUrl, dateLabel, getPosts, topicCounts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const kinds = ['categories', 'tags'] as const;
+  return kinds.flatMap(kind => {
+    const url = kind === 'tags' ? tagUrl : categoryUrl;
+    const labels = topicCounts(posts, kind).keys();
+    return [...labels].map(label => ({
+      params: { kind, slug: url(label).split('/')[2] },
+      props: { label, kind },
+    }));
+  });
+}
+
+const { kind, label } = Astro.props;
+const posts = await getPosts();
+const related = posts.filter(post => post.data[kind].includes(label));
+const isTag = kind === 'tags';
+const parent = { label: isTag ? 'Tags' : 'Categories', href: '/' + kind + '/' };
+---
+<BaseLayout section="blog" title={label} parent={parent}>
+  {!isTag && <CategoryTabs posts={posts} selected={label} />}
+  <article class="px-1">
+    <h1 class="flex items-baseline gap-3">
+      <i class:list={['text-muted', isTag ? 'fas fa-tag' : 'far fa-folder-open']} aria-hidden="true"></i>
+      {label} <span class="text-xl text-muted">{related.length}</span>
+    </h1>
+    {related.length === 0 ? (
+      <p class="mt-8 text-muted">아직 이 카테고리에 쓴 글이 없어요</p>
+    ) : <ul class="mt-8">
+      {related.map(post => (
+        <li class="mb-4 flex flex-wrap items-baseline gap-3 md:px-4">
+          <a href={postUrl(post)} class="text-link hover:underline">{post.data.title}</a>
+          <span class="grow border-b border-dashed border-gray-300"></span>
+          <time class="text-sm text-muted" datetime={post.data.date.toISOString()}>{dateLabel(post.data.date)}</time>
+        </li>
+      ))}
+    </ul>}
+  </article>
+</BaseLayout>

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryTabs from '../../components/CategoryTabs.astro';
+import PostCard from '../../components/PostCard.astro';
+import { site } from '../../config/site';
+import { getPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const total = Math.max(1, Math.ceil(posts.length / site.postsPerPage));
+  return Array.from({ length: total }, (_, index) => ({
+    params: { page: index === 0 ? undefined : 'page' + (index + 1) },
+    props: { index, total },
+  }));
+}
+
+const { index, total } = Astro.props;
+const posts = await getPosts();
+const start = index * site.postsPerPage;
+const pagePosts = posts.slice(start, start + site.postsPerPage);
+---
+<BaseLayout section="blog">
+  <CategoryTabs posts={posts} />
+  <div id="post-list" class="mt-6 space-y-5 desktop:mt-8 panel:px-1">
+    {pagePosts.map(post => <PostCard post={post} />)}
+  </div>
+  {total > 1 && (
+    <nav class="mt-10 flex flex-wrap justify-center gap-3" aria-label="페이지 이동">
+      {Array.from({ length: total }, (_, i) => (
+        <a class="rounded px-3 text-muted aria-[current=page]:bg-sidebar hover:text-link"
+          href={i ? '/blog/page' + (i + 1) + '/' : '/blog/'}
+          aria-current={index === i ? 'page' : undefined}>{i + 1}</a>
+      ))}
+    </nav>
+  )}
+</BaseLayout>

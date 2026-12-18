@@ -1,0 +1,108 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { menu, site, type Section } from '../config/site';
+import { getPosts } from '../lib/posts';
+import Sidebar from '../components/Sidebar.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Panel from '../components/Panel.astro';
+import '../styles/global.css';
+
+interface Props {
+  section: Section;
+  title?: string;
+  parent?: { label: string; href: string };
+  description?: string;
+  headings?: MarkdownHeading[];
+}
+
+const { section, title = menu[section].label, parent, description = site.description, headings } = Astro.props;
+const posts = await getPosts();
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{site.title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {Astro.response.status === 404 || Astro.url.pathname === '/404/' ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    )}
+    <link rel="icon" type="image/png" href={site.favicon} />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/feed.xml" />
+    <link rel="stylesheet" href="/fonts/fontawesome/css/all.min.css" />
+  </head>
+  <body>
+    <Sidebar section={section} />
+    <div id="main-wrapper" class="desktop:ml-(--sidebar-width)">
+      <div class="page-shell mx-auto flex min-h-screen flex-col">
+        <Header section={section} title={title} parent={parent} />
+        <div id="page-content" class="flex grow flex-col">
+          <div class="grid grow grid-cols-1 panel:grid-cols-[3fr_1fr]">
+            <main aria-label="Main Content" class="content-column min-w-0">
+              <slot />
+            </main>
+            <slot name="panel">
+              <Panel posts={posts} headings={headings} />
+            </slot>
+          </div>
+          <div class="content-column panel:w-3/4">
+            <Footer />
+          </div>
+        </div>
+
+        <div id="search-results" class="content-column mt-12" aria-label="검색 결과" hidden>
+          <p role="status" class="mt-12 text-center text-muted"></p>
+          <div id="matches"></div>
+          <template id="result-template">
+            <article class="mb-8">
+              <h2 class="text-2xl"><a class="text-link hover:underline"></a></h2>
+              <p class="mt-1 text-sm text-muted"></p>
+              <p class="mt-2 font-prose"></p>
+            </article>
+          </template>
+        </div>
+      </div>
+    </div>
+    <button id="back-to-top" hidden class="fixed right-6 bottom-6 size-11 rounded-full border border-[#f1f1f1] bg-white text-muted shadow-sm hover:text-heading" aria-label="맨 위로">
+      <i class="fas fa-angle-up" aria-hidden="true"></i>
+    </button>
+    <script>
+      const backToTop = document.querySelector<HTMLButtonElement>('#back-to-top')!;
+      function checkScroll() { backToTop.hidden = window.scrollY < 200; }
+      checkScroll();
+      window.addEventListener('scroll', checkScroll, { passive: true });
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    </script>
+  </body>
+</html>
+
+<style>
+  .page-shell { width: 100%; }
+  .content-column { padding-inline: .75rem; }
+  @media (min-width: 768px) {
+    .content-column { padding-inline: 1.5rem; }
+  }
+  @media (min-width: 769px) {
+    .page-shell { padding-inline: .75rem; }
+  }
+  @media (992px <= width < 1200px) {
+    .content-column { width: 96%; margin-inline: auto; }
+  }
+  @media (1200px <= width < 1400px) {
+    .page-shell { max-width: 1140px; }
+  }
+  @media (1400px <= width < 1650px) {
+    .page-shell { padding-inline: 3rem; max-width: 1320px; }
+  }
+  @media (min-width: 1650px) {
+    .page-shell { padding-inline: 1.75rem; max-width: 1250px; }
+    .content-column { padding-right: 4.5rem; }
+  }
+</style>

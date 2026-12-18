@@ -1,0 +1,98 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { menu } from '../config/site';
+import { getProjects } from '../lib/projects';
+
+const projects = await Promise.all((await getProjects()).map(async project => ({
+  id: project.id,
+  ...project.data,
+  Content: (await render(project)).Content,
+})));
+const groups = [...new Set(projects.map(project => project.group))];
+---
+
+<BaseLayout section="portfolio" description="최현준이 참여한 서비스 개발과 데이터 실험 및 프로젝트별 구현 코드">
+  <nav slot="panel" class="project-index" aria-label="프로젝트 바로가기">
+    <h2>Projects</h2>
+    <ul>
+      {projects.map(({id, name}) => <li><a href={`#${id}`}>{name}</a></li>)}
+    </ul>
+  </nav>
+  <div class="portfolio px-1">
+    <h1 class="dynamic-title">{menu.portfolio.label}</h1>
+    <details class="mt-6 panel:hidden">
+      <summary class="text-[.94rem] text-[#626974]">프로젝트 바로가기</summary>
+      <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="프로젝트 바로가기">
+        {projects.map(({id, name}) => <a href={`#${id}`}>{name}</a>)}
+      </nav>
+    </details>
+    {groups.map(group => (
+      <section>
+        <h2>{group}</h2>
+        {projects.filter(project => project.group === group).map(({id, name, role, intro, stack, Content, links}) => (
+          <article id={id} aria-labelledby={`${id}-name`}>
+            <header>
+              <h3 id={`${id}-name`}>{name}</h3>
+              <p>{role}</p>
+              <ul class="flex flex-wrap gap-x-3" aria-label="사용 기술">
+                {stack.map(tool => <li>{tool}</li>)}
+              </ul>
+            </header>
+            <div class="min-w-0">
+              <p class="intro">{intro}</p>
+              <div class="content contribution"><Content /></div>
+              <nav class="flex flex-wrap items-baseline gap-x-5 gap-y-1" aria-label={`${name} 코드와 기록`}>
+                {links.map(({label, href}) => (
+                  <a href={href}>
+                    {href.startsWith('https://github.com/') && <i class="fa-brands fa-github" aria-hidden="true"></i>}
+                    {label}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .portfolio { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+  h1 { margin: 2.8rem 0 2.1rem; font-weight: 620; letter-spacing: -.025em; }
+  section + section { margin-top: 1.5rem; }
+  section h2 { font-size: 1.22rem; font-weight: 620; padding-bottom: .68rem; border-bottom: 1px solid #e1e6eb; }
+  article { display: grid; gap: .85rem; padding: 1.65rem 0 1.9rem; scroll-margin-top: 2rem; }
+  article + article { border-top: 1px solid #edefef; }
+  h3 { font-size: 1.19rem; line-height: 1.4; letter-spacing: -.01em; font-weight: 650; }
+  article:target h3 { color: var(--color-link); }
+  header p { font-size: .91rem; color: #4f5760; margin-top: .25rem; line-height: 1.55; }
+  header ul { color: #646e78; font-size: .85rem; margin-top: .45rem; }
+  .intro { font-weight: 580; font-size: 1.03rem; line-height: 1.55; color: #343943; }
+  .contribution { font-size: .99rem; line-height: 1.75; margin-top: .58rem; }
+  .contribution :global(p) { margin-bottom: .55rem; }
+  nav { margin-top: .8rem; font-size: .89rem; }
+  nav a { color: var(--color-link); }
+  nav i { margin-right: .35rem; }
+  nav a:hover { text-decoration: underline; text-underline-offset: .2rem; }
+  .project-index { align-self: start; position: sticky; top: 2rem; margin: 3rem .75rem 0 .5rem; padding-left: 1rem; border-left: 1px solid #eee; }
+  .project-index h2 { color: #585858; font-weight: 600; margin-bottom: .8rem; line-height: 1.5; }
+  .project-index li + li { margin-top: .6rem; }
+  .project-index a { color: #626974; }
+  .project-index a:hover { color: var(--color-link); }
+  @media (width < 1200px) {
+    .project-index { display: none; }
+  }
+  @media (min-width: 650px) {
+    article { grid-template-columns: 25% 1fr; gap: 4%; }
+  }
+  @media (max-width: 849px) {
+    section:first-of-type { margin-top: 1.8rem; }
+  }
+  @media (max-width: 649px) {
+    section h2 { color: #616a73; font-size: 1rem; }
+    header ul { margin-top: .2rem; }
+    article { padding-block: 1.35rem; }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+import { menu, site, type Section } from '../config/site';
+
+interface Props {
+  section: Section;
+}
+
+const { section } = Astro.props;
+---
+
+<aside id="sidebar" aria-label="사이드바" class="fixed inset-y-0 left-0 z-30 flex flex-col overflow-y-auto bg-sidebar">
+  <div class="mt-10 mb-4 w-full pr-5 pl-10 desktop:mt-12 wide:mt-14 wide:mb-10 wide:pl-14">
+    <a id="avatar" href="/" class="block size-26 overflow-hidden rounded-full ring-2 ring-white sm:size-28">
+      <img src={site.avatar} width="112" height="112" alt={site.author}
+        class="size-full object-cover transition-transform duration-500 hover:scale-120" />
+    </a>
+    <a href="/" class="site-title mt-5 mb-2 block w-fit text-[1.75rem] leading-[1.2] font-black tracking-[.25px] text-[#717171] hover:text-[#1d1d1d]">{site.name}</a>
+    <p class="site-subtitle min-h-12 text-[.95rem] text-[#717171] italic [word-spacing:1px]">{site.tagline}</p>
+  </div>
+
+  <nav aria-label="주 메뉴" class="grow px-6 wide:px-11">
+    <ul class="mb-8 space-y-1">
+      {Object.entries(menu).map(([key, item]) => (
+        <li class:list={['nav-item opacity-90', { active: section === key }]}>
+          <a href={item.href} aria-current={section === key ? 'page' : undefined}
+            class="nav-link flex items-center rounded-xl px-4 py-[.6rem] font-semibold text-[#545454] transition-colors hover:bg-selected aria-[current=page]:bg-selected aria-[current=page]:text-[#1d1d1d]">
+            <i class:list={['fas fa-fw mr-6 text-[.95rem] opacity-80', item.icon]} aria-hidden="true"></i>
+            <span class="text-[.9rem] tracking-[.2px] uppercase">{item.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="sidebar-bottom mb-8 flex gap-[.8rem] pl-8 wide:mb-9 wide:gap-4 wide:pl-11">
+    <a href={site.github} aria-label="GitHub" target="_blank" rel="noopener noreferrer"><i class="fab fa-github"></i></a>
+    <a href="/feed.xml" aria-label="RSS"><i class="fas fa-rss"></i></a>
+  </div>
+</aside>
+<button id="mask" aria-label="메뉴 닫기" class="fixed inset-0 z-20 bg-black/25" hidden></button>
+
+<style>
+  #sidebar {
+    width: var(--sidebar-width);
+    scrollbar-width: none;
+  }
+  .sidebar-bottom a {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #efefef;
+    color: #8e8e8e;
+  }
+  .sidebar-bottom a:hover { background: var(--color-selected); color: #1d1d1d; }
+  @media (width < 850px) {
+    #sidebar { transform: translateX(-100%); visibility: hidden; }
+    #sidebar.open { transform: translateX(0); visibility: visible; }
+    @media (prefers-reduced-motion: no-preference) {
+      #sidebar { transition: transform .2s ease, visibility .2s; }
+    }
+  }
+</style>
+
+<script>
+  const sidebar = document.querySelector<HTMLElement>('#sidebar')!;
+  const trigger = document.querySelector<HTMLButtonElement>('#sidebar-trigger')!;
+  const mask = document.querySelector<HTMLButtonElement>('#mask')!;
+  const page = document.querySelector<HTMLElement>('#main-wrapper')!;
+  function toggleMenu(open: boolean) {
+    sidebar.classList.toggle('open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+    mask.hidden = !open;
+    page.inert = open;
+    if (open) sidebar.querySelector('a')?.focus();
+    else trigger.focus({ preventScroll: true });
+  }
+  trigger.addEventListener('click', () => toggleMenu(true));
+  mask.addEventListener('click', () => toggleMenu(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !mask.hidden) toggleMenu(false);
+  });
+  matchMedia('(min-width: 850px)').addEventListener('change', () => {
+    if (!mask.hidden) toggleMenu(false);
+  });
+</script>

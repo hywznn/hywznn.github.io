@@ -1,0 +1,175 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import PostDiagrams from '../components/PostDiagrams.astro';
+import RetryDiagram from '../components/RetryDiagram.astro';
+import PostFlow from '../components/PostFlow.astro';
+import FallThreshold from '../components/FallThreshold.astro';
+import { categoryUrl, excerpt, postUrl, tagUrl, type Post } from '../lib/posts';
+import { menu, site } from '../config/site';
+
+interface Props {
+  post: Post;
+  older?: Post;
+  newer?: Post;
+  headings: MarkdownHeading[];
+}
+
+const { post, older, newer, headings } = Astro.props;
+const { title, description, date, tags, categories, summary, diagrams, retryDiagram, flowchart, chart } = post.data;
+const sections = headings.filter(item => item.depth === 2 || item.depth === 3);
+const formatDate = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long' });
+---
+<BaseLayout section="blog" parent={menu.blog} title={title} description={excerpt(post)} headings={headings}>
+  <article class="px-1">
+    <header>
+      <div class="byline">
+        <a class="hover:text-link" href={site.github}>{site.author}</a>
+        <time datetime={date.toISOString()}>{formatDate.format(date)} 기록</time>
+      </div>
+      <h1>{title}</h1>
+      {description && <p>{description}</p>}
+    </header>
+    <section class="post-overview" aria-label="글 요약과 그림">
+      <h2 id="post-summary">요약</h2>
+      <ul class="takeaways" aria-labelledby="post-summary">
+        {summary.map(line => <li>{line}</li>)}
+      </ul>
+      {retryDiagram && <RetryDiagram diagram={retryDiagram} />}
+      {flowchart && <PostFlow flow={flowchart} />}
+      {chart === 'fall-threshold' && <FallThreshold />}
+      {diagrams && diagrams.length > 0 && <PostDiagrams diagrams={diagrams} />}
+    </section>
+    {sections.length > 0 && (
+      <details class="mt-6 rounded-lg bg-sidebar px-4 py-2 text-sm panel:hidden">
+        <summary>목차</summary>
+        <ol class="mt-2 space-y-1 text-link">
+          {sections.map(heading => (
+            <li class:list={{ 'pl-3': heading.depth === 3 }}><a href={'#' + heading.slug}>{heading.text}</a></li>
+          ))}
+        </ol>
+      </details>
+    )}
+    <div class="content post-body mt-8"><slot /></div>
+
+    <div class="mt-12 space-y-4 border-t border-[#eee] pt-5 text-sm text-muted">
+      {categories.length > 0 && (
+        <div class="flex flex-wrap items-center gap-3">
+          <i class="far fa-folder-open" aria-label="카테고리"></i>
+          {categories.map(name => <a class="hover:text-link" href={categoryUrl(name)}>{name}</a>)}
+        </div>
+      )}
+      {tags.length > 0 && (
+        <div class="flex flex-wrap items-center gap-2">
+          <i class="fas fa-tags mr-1" aria-label="태그"></i>
+          {tags.map(tag => <a class="tag" href={tagUrl(tag)}>{tag}</a>)}
+        </div>
+      )}
+    </div>
+    {(older || newer) && (
+      <nav aria-label="이전 글과 다음 글" class="mt-10 flex flex-wrap justify-between gap-4">
+        {older && <a rel="prev" href={postUrl(older)}><i class="fa-solid fa-angle-left mr-2"></i>{older.data.title}</a>}
+        {newer && <a rel="next" href={postUrl(newer)} class="ml-auto">{newer.data.title}<i class="fa-solid fa-angle-right ml-2"></i></a>}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  header, .takeaways { word-break: keep-all; overflow-wrap: anywhere; }
+  .byline {
+    display: flex;
+    gap: .95rem;
+    margin-top: 2.6rem;
+    font-size: .84rem;
+    color: #707780;
+  }
+  header h1 {
+    margin: .55rem 0 .8rem;
+    font-size: 1.88rem;
+    line-height: 1.35;
+    letter-spacing: -.025em;
+    font-weight: 650;
+    text-wrap: balance;
+  }
+  header p { font-size: 1rem; color: #565f68; line-height: 1.7; text-wrap: pretty; }
+  #post-summary {
+    margin: 2rem 0 .85rem;
+    padding-bottom: .58rem;
+    border-bottom: 1px solid #e8ebef;
+    font-size: 1.22rem;
+    font-weight: 620;
+  }
+  .takeaways {
+    list-style: disc;
+    padding-inline-start: 1.18rem;
+    font-size: 1rem;
+    line-height: 1.72;
+    text-wrap: pretty;
+  }
+  .takeaways li { padding-inline-start: .25rem; }
+  .takeaways li + li { margin-top: .45rem; }
+  .takeaways li::marker { color: #88919b; font-size: .84em; }
+  @media (width < 480px) {
+    .byline { margin-top: 1.65rem; }
+    header h1 { font-size: clamp(1.35rem, 6.5vw, 1.8rem); }
+    .takeaways, header p { font-size: .96rem; }
+    #post-summary { margin-top: 1.55rem; }
+  }
+  .post-body { word-break: keep-all; }
+  .post-body :global(h2) { line-height: 1.4; text-wrap: balance; }
+  .post-body :global(details) { margin: 1.5rem 0; }
+  .post-body :global(summary) { cursor: pointer; font-size: 1rem; color: var(--color-link); }
+  .post-body :global(details[open] summary) { margin-bottom: 1rem; }
+  .post-body :global(.study-table) { margin-block: 1.55rem; font-family: var(--font-sans); }
+  .post-body :global(.study-table table) {
+    width: 100%;
+    display: table;
+    font-size: .94rem;
+    margin: 0;
+    line-height: 1.55;
+  }
+  .post-body :global(.study-table :is(th, td)) {
+    padding: .65rem .85rem;
+    border: 0;
+    border-bottom: 1px solid #e5ebf1;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    background: white;
+  }
+  .post-body :global(.study-table th) {
+    background: #f0f5fb;
+    color: #324c6a;
+    font-weight: 600;
+  }
+  .post-body :global(.study-table figcaption) {
+    font-size: .86rem;
+    color: #667180;
+    margin-top: .6rem;
+  }
+  @media (width < 576px) {
+    .post-body :global(.study-table :is(th, td)) { padding: .5rem .32rem; font-size: .83rem; }
+  }
+  .post-body :global(h2:is(#문제, #원인, #해결, #결과)) {
+    margin: 1.9rem 0 .6rem;
+    font-size: 1.2rem;
+    font-weight: 640;
+    color: #37393c;
+  }
+  .post-body :global(h2:is(#문제, #원인, #해결, #결과) + p) {
+    line-height: 1.8;
+    text-wrap: pretty;
+  }
+  .post-body :global(h2:is(#문제, #원인, #해결, #결과) + p a) {
+    color: inherit;
+    border-bottom: 0;
+    text-decoration: underline #99a0a6;
+    text-underline-offset: .2em;
+  }
+  .post-body :global(h2:is(#문제, #원인, #해결, #결과) + p a:hover) {
+    text-decoration-color: currentColor;
+  }
+  nav a { flex: 1 1 12rem; border: 1px solid #eee; border-radius: .625rem; padding: 1rem; color: var(--color-link); word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+  nav a[rel="next"] { text-align: right; }
+  nav a:hover { background-color: var(--color-sidebar); }
+</style>

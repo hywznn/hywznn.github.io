@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { dateLabel, getPosts, postUrl, type Post } from '../lib/posts';
+
+const years = new Map<string, Post[]>();
+for (const post of await getPosts()) {
+  const year = dateLabel(post.data.date).slice(-4);
+  if (!years.has(year)) years.set(year, []);
+  years.get(year)!.push(post);
+}
+---
+<BaseLayout section="archives">
+  <div id="archives" class="mt-10 px-1 desktop:mt-12">
+    {[...years].map(([year, posts]) => (
+      <section>
+        <h2 class="flex h-14 items-center text-2xl tracking-wide">{year}</h2>
+        <ul>
+          {posts.map(post => (
+            <li class="flex items-center py-2.5">
+              <time class="w-16 shrink-0 text-sm text-muted" datetime={post.data.date.toISOString()}>
+                {dateLabel(post.data.date).split(',')[0]}
+              </time>
+              <a class="ml-10 min-w-0 truncate text-[1.1rem] text-link hover:underline" href={postUrl(post)}>{post.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  section { position: relative; }
+  section::before { content: ''; position: absolute; inset: 0 auto 0 75px; width: 4px; background: #f3f3f3; }
+  section:first-child::before { top: 28px; }
+  section:last-child::before { bottom: 24px; }
+  h2, li { position: relative; }
+  h2::before, li::before {
+    content: '';
+    position: absolute;
+    left: 73px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: silver;
+  }
+  h2::before { left: 71px; width: 12px; height: 12px; border: 3px solid white; box-shadow: 0 0 2px #999; }
+</style>

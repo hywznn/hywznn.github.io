@@ -1,8 +1,6 @@
-_site/
-_preview/
-.jekyll-cache/
-.jekyll-metadata
-.sass-cache/
-.bundle/
-vendor/
+node_modules/
+.astro/
+dist/
 .DS_Store
+.env
+.env.*

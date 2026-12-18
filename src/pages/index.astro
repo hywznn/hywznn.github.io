@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Content, frontmatter } from '../content/about.md';
+import { menu, site } from '../config/site';
+import { getProjects } from '../lib/projects';
+
+const featured = (await getProjects()).filter(project => project.data.featured);
+const { title, role, study } = frontmatter;
+---
+
+<BaseLayout section="about" description={`${title} ${role}의 프로젝트와 개발 기록`}>
+  <article class="profile px-1">
+    <header class="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+      <h1>{title}</h1>
+      <span class="text-[#626b74]">{role}</span>
+      <a class="ml-auto inline-flex items-center gap-1.5 text-[.95rem] text-[#58616b] hover:text-link"
+         href={site.github} aria-label={`GitHub ${site.name}`}>
+        <i class="fa-brands fa-github text-[1.1rem]" aria-hidden="true"></i>{site.name}
+      </a>
+    </header>
+
+    <div class="content bio"><Content /></div>
+
+    <section class="mt-9" aria-labelledby="featured">
+      <div class="section-head flex items-baseline justify-between gap-4">
+        <h2 id="featured">대표 프로젝트</h2>
+        <a class="text-sm text-link hover:underline" href={menu.portfolio.href}>포트폴리오 전체 보기</a>
+      </div>
+      <ul>
+        {featured.map(({id, data}) => (
+          <li>
+            <a class="work-link grid items-baseline gap-x-4 gap-y-0.5 py-3 sm:grid-cols-[7.5rem_1fr]" href={`${menu.portfolio.href}#${id}`}>
+              <span class="font-semibold text-link">{data.name}</span>
+              <span class="text-[.96rem] text-[#4b535c]">{data.intro}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {study && <section class="mt-9" aria-labelledby="study">
+      <h2 id="study" class="section-head">요즘 공부하는 것</h2>
+      <div class="content study">
+        <p>
+          {study.text}<br />
+          <a href={study.href}>{study.label}</a>
+        </p>
+      </div>
+    </section>}
+  </article>
+</BaseLayout>
+
+<style>
+  .profile { word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
+  header { margin-top: 2.8rem; }
+  header h1 { font-size: var(--title-size); font-weight: 650; margin: 0; letter-spacing: -.025em; }
+  .bio { margin-top: 1.45rem; }
+  .section-head { border-bottom: 1px solid #e8ebef; padding-bottom: .68rem; }
+  h2 { font-weight: 620; font-size: 1.22rem; }
+  li + li { border-top: 1px solid #f0f2f4; }
+  .work-link:hover span:first-child { text-decoration: underline; text-underline-offset: .2em; }
+  .study { margin-top: .9rem; }
+  @media (max-width: 575px) {
+    header { margin-top: 1.6rem; }
+    header h1 { font-size: 1.65rem; }
+    .profile .content { font-size: 1rem; }
+  }
+</style>
