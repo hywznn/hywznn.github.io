@@ -4,12 +4,14 @@ order: 1
 featured: true
 group: 서비스 개발
 intro: 외국인 근로자의 체류 연장 업무를 돕는 서비스
-problem: 담당자가 등록 응답을 받지 못해 같은 요청을 다시 보내면 첫 등록 때 바뀐 버전 때문에 409 오류가 발생하는 상황 재현
-solution: 버전 검사 전에 멱등 키로 처리 이력을 찾고 요청 내용까지 같을 때만 처음 발급한 업무 번호 반환
-result: 동시 요청 테스트 5회 모두 업무 묶음 한 건만 생성
+problem: 첫 등록으로 버전이 바뀐 뒤에는 버전만으로 정상적인 재시도와 다른 담당자의 중복 요청을 구분할 수 없는 문제
+solution: AI 실행 기록에 행 잠금을 걸고 버전 검사에 앞서 멱등 키로 처리 이력을 조회한 뒤 요청 본문 해시를 대조
+result: 멱등 키로 재시도를 식별해 중복 저장 없이 기존 업무 번호 반환
 roles: [TPM, 백엔드 개발]
 stack: [Java, Spring Boot, PostgreSQL]
 links:
+  - label: 멱등성 처리 코드
+    href: https://github.com/fowoco/server/blob/4a24e770bd1a49fb910bc2c2ef913948ca454da4/src/main/java/com/fowoco/server/airun/application/AiCandidateDecisionService.java#L70-L94
   - label: 이름 검색 코드
     href: https://github.com/fowoco/server/pull/191
   - label: 중복 요청 테스트
@@ -18,4 +20,5 @@ links:
     href: /posts/kt-aivle/
 ---
 
-H2에서 같은 요청을 두 건씩 보냈을 때 두 응답의 업무 번호도 매번 일치
+H2 동시 요청 테스트 10회에서 중복 등록 0건<br />
+같은 멱등 키로 보낸 두 요청은 모두 HTTP 200으로 처리하고 다른 키로 들어온 이전 버전의 요청은 HTTP 409로 거절

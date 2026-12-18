@@ -92,7 +92,7 @@ const groups = [...new Set(projects.map(project => project.group))];
   }
   .contribution dt { font-weight: 550; color: #646e78; }
   .contribution dd { font-family: var(--font-prose); }
-  .contribution strong { font-family: var(--font-sans); font-weight: 650; color: var(--color-heading); }
+  .contribution strong { display: block; text-wrap: balance; font-family: var(--font-sans); font-weight: 650; color: var(--color-heading); }
   .contribution :global(p) { margin-top: .22rem; font-size: .92rem; color: #575f69; }
   nav { margin-top: .8rem; font-size: .89rem; }
   nav a { color: var(--color-link); }
